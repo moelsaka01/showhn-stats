@@ -1,0 +1,6 @@
+# Cached posts contain titles and URLs (GitHub URLs contain usernames): never commit.
+data/
+__pycache__/
+.pytest_cache/
+*.pyc
+.venv/
