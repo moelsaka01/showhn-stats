@@ -40,3 +40,36 @@ def test_page_holds_only_aggregates():
     assert all(re.fullmatch(r"(website|github|none)\|\d\|\d\|\d\|\d+", k) for k in data["cells"])
     assert "Show HN: " not in json.dumps(data) and "news.ycombinator.com/item" not in html
     assert sum(n for h in data["cells"].values() for _, n in h) == data["n"]
+
+
+def page_data():
+    return json.loads(re.search(r"const D = (\{.*\});\n", PAGE.read_text(encoding="utf-8")).group(1))
+
+
+def test_claims_match_locked_results_and_held_up_come_first():
+    res = json.loads((ROOT / "results" / "test_results.json").read_text())
+    rows = page_data()["claims"]
+    assert len(rows) == 10
+    assert [r["held"] for r in rows] == sorted((r["held"] for r in rows), reverse=True)
+    for c in res["claims"]:
+        row = next(r for r in rows if r["id"] == c["id"])
+        assert all(row[c["outcome"]][k] == c[k] for k in ("p1", "p0", "diff", "diff_lo", "diff_hi"))
+    assert next(r for r in rows if r["id"] == "mon00")["result"] == "Didn't hold up, based on only 96 posts"
+
+
+def test_headline_numbers_come_from_the_results():
+    m = page_data()["model"]["y10"]
+    assert (round(100 * m["top"], 1), round(100 * m["rate"], 1)) == (14.6, 8.3)
+
+
+def test_ranges_show_one_decimal_place():
+    html = PAGE.read_text(encoding="utf-8")
+    line = next(x for x in html.splitlines() if x.startswith("const pct="))
+    out = subprocess.run(["node", "-"], input=line + "console.log(range([0.0549,0.1]))", capture_output=True, text=True, check=True)
+    assert out.stdout.strip() == "5.5% to 10.0%"
+
+
+def test_pages_workflow_is_manual_and_uploads_only_site():
+    y = (ROOT / ".github" / "workflows" / "pages.yml").read_text(encoding="utf-8")
+    assert "workflow_dispatch:" in y and not re.search(r"^\s*(push|pull_request|schedule):", y, re.M)
+    assert re.findall(r"^\s*path:\s*(.+)$", y, re.M) == ["site"]

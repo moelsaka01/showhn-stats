@@ -27,6 +27,25 @@ def cells(d):
     return out
 
 
+def claim_rows(claims):
+    """One row per claim, those that held up first. Reads the stored verdicts, never recomputes them."""
+    rows = []
+    for cid in dict.fromkeys(c["id"] for c in claims):
+        by = {c["outcome"]: c for c in claims if c["id"] == cid}
+        held = [y for y in by if by[y]["verdict"] == "supported"]
+        if len(held) == 2:
+            result = "Held up"
+        elif held:
+            result = f"Held up at {held[0][1:]}+ points only"
+        else:
+            result = "Didn't hold up"
+            if cid == "mon00":
+                result += f", based on only {by['y10']['n1']} posts"
+        rows.append(dict(id=cid, claim=by["y10"]["claim"], held=len(held), result=result,
+                         **{y: {k: by[y][k] for k in ("p1", "p0", "diff", "diff_lo", "diff_hi")} for y in by}))
+    return sorted(rows, key=lambda r: (-r["held"], -abs(r["y10"]["diff"])))
+
+
 def main():
     res = json.loads(OUT.read_text())
     d = pd.concat([load("dev"), load("test")])
@@ -34,8 +53,9 @@ def main():
     m = res["model"]
     data = dict(cells=cells(d), n=len(d), first=d.day.min(), last=d.day.max(), lenEdges=LEN_EDGES, cap=CAP,
                 re=dict(aiCased=AI_CASED, aiAny=AI_ANY, os=OPEN_SOURCE.pattern, prefix=PREFIX.pattern),
-                model={y: dict(verdict=m[y]["verdict"], skill=m[y]["brier_skill"], auc=m[y]["auc"]) for y in m},
-                claims=[{k: c[k] for k in ("claim", "outcome", "verdict", "diff", "diff_lo", "diff_hi", "expected")} for c in res["claims"]],
+                model={y: dict(verdict=m[y]["verdict"], skill=m[y]["brier_skill"], auc=m[y]["auc"],
+                               top=m[y]["top_decile_rate"], rate=m[y]["rate"]) for y in m},
+                claims=claim_rows(res["claims"]),
                 testFrom=res["test_from"], testTo=res["test_to"], nTest=res["n_test"])
     html = (ROOT / "showhn" / "page_template.html").read_text(encoding="utf-8")
     out = ROOT / "site" / "index.html"

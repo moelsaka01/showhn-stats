@@ -1,64 +1,44 @@
 # showhn-stats
 
-**Title, posting time and link type barely predict how a Show HN post does.** On 28,361 posts the
-model had never seen, it removed 1.4% of the baseline's squared error for reaching 10+ points and 0.9% for
-50+. Its yes/no accuracy was identical to always guessing "no".
+**The "best time" to post a Show HN, Monday 00:00 UTC, didn't hold up on later posts.** In the year to
+23 April 2026, 10.7% of posts made in that hour reached 50+ points, against 3.4% of the rest. From 24 April to
+7 December 2026 it was 3.1% against 2.9%. That rests on only 96 posts, so a smaller advantage is still possible.
 
-Some advice does hold as a pattern across many posts. "Open source" or a number in the title went with
-better results, and mentioning AI went with worse ones. The "best slot" of Monday 00:00 UTC did not hold up.
+More broadly, **title, posting time and link type barely predict how a Show HN post does.** This project fixed
+ten pieces of common advice in advance, then tested them once on 28,361 posts it had never seen.
 
-Ten claims were fixed in [PREREG.md](PREREG.md) (tag `prereg-v1`) before any post after 23 April 2026 was
-fetched, then tested once on posts from 2026-04-24 to 2026-12-07.
+![The local page: a warning that title, time and link type barely predict results, a form for a title and time, and ranges for similar past posts](docs/screenshots/page-desktop.png)
 
-## Claims on unseen posts
+## Which advice held up
 
-Differences are in percentage points with 95% intervals, clustered by day. "Before" is the same
-difference in the 12 months to 23 April 2026. Verdicts use Holm-corrected p-values across all 20 tests, so an
-interval can exclude zero and the claim still be "not supported".
+Success rate for posts that fit the claim, against the posts they're compared with.
 
-| Claim | Points | Posts in group | Success rate, group vs rest | Difference | Ratio | Before | Holm p | Verdict |
-|---|---|---|---|---|---|---|---|---|
-| Posting in the Monday 00:00 UTC hour does better | 10+ | 96 | 6.2% vs 8.3% | −2.0 (−7.4 to +4.7) | 0.76 | +7.9 | 1.000 | not supported |
-| Posting in the Monday 00:00 UTC hour does better | 50+ | 96 | 3.1% vs 2.9% | +0.2 (−4.5 to +5.8) | 1.06 | +7.3 | 1.000 | not supported |
-| Titles under 60 characters do better than longer ones | 10+ | 14,945 | 8.7% vs 7.7% | +1.0 (+0.3 to +1.6) | 1.12 | +1.2 | 0.030 | supported |
-| Titles under 60 characters do better than longer ones | 50+ | 14,945 | 3.3% vs 2.6% | +0.7 (+0.3 to +1.0) | 1.26 | +0.9 | 0.008 | supported |
-| A GitHub link does better than a website link | 10+ | 9,881 | 8.9% vs 7.9% | +1.1 (+0.3 to +1.8) | 1.14 | +2.5 | 0.047 | supported |
-| A GitHub link does better than a website link | 50+ | 9,881 | 3.3% vs 2.8% | +0.6 (+0.1 to +1.0) | 1.20 | +1.7 | 0.150 | not supported |
-| Saying "open source" in the title does better | 10+ | 1,495 | 12.3% vs 8.0% | +4.3 (+2.6 to +5.9) | 1.53 | +2.8 | <0.001 | supported |
-| Saying "open source" in the title does better | 50+ | 1,495 | 4.7% vs 2.8% | +1.8 (+0.8 to +2.9) | 1.64 | +0.9 | 0.009 | supported |
-| Mentioning AI in the title does worse | 10+ | 7,463 | 6.6% vs 8.9% | −2.3 (−3.0 to −1.6) | 0.74 | −3.0 | <0.001 | supported |
-| Mentioning AI in the title does worse | 50+ | 7,463 | 1.9% vs 3.3% | −1.5 (−1.9 to −1.0) | 0.56 | −1.9 | <0.001 | supported |
-| Posting 12:00 to 16:59 UTC (US morning) does better | 10+ | 11,046 | 8.8% vs 7.9% | +0.8 (+0.0 to +1.7) | 1.11 | +0.9 | 0.391 | not supported |
-| Posting 12:00 to 16:59 UTC (US morning) does better | 50+ | 11,046 | 3.4% vs 2.7% | +0.7 (+0.2 to +1.2) | 1.26 | +0.5 | 0.044 | supported |
-| Posting on a weekend (UTC) does better | 10+ | 5,682 | 9.1% vs 8.0% | +1.0 (−0.1 to +2.1) | 1.13 | −0.0 | 0.446 | not supported |
-| Posting on a weekend (UTC) does better | 50+ | 5,682 | 3.4% vs 2.8% | +0.5 (−0.0 to +1.1) | 1.19 | +0.2 | 0.446 | not supported |
-| A number in the title does better | 10+ | 4,788 | 10.9% vs 7.7% | +3.2 (+2.2 to +4.2) | 1.42 | +1.5 | <0.001 | supported |
-| A number in the title does better | 50+ | 4,788 | 4.1% vs 2.7% | +1.4 (+0.9 to +2.0) | 1.53 | +1.0 | <0.001 | supported |
-| "I built" or "I made" in the title does better | 10+ | 1,081 | 10.6% vs 8.2% | +2.5 (+0.7 to +4.3) | 1.30 | +0.3 | 0.071 | not supported |
-| "I built" or "I made" in the title does better | 50+ | 1,081 | 3.9% vs 2.9% | +1.0 (−0.2 to +2.1) | 1.34 | +0.4 | 0.446 | not supported |
-| Text posts with no link do worse | 10+ | 782 | 8.3% vs 8.2% | +0.1 (−2.0 to +2.1) | 1.01 | −2.3 | 1.000 | not supported |
-| Text posts with no link do worse | 50+ | 782 | 2.0% vs 3.0% | −0.9 (−1.9 to +0.1) | 0.69 | −2.0 | 0.446 | not supported |
+| Claim | Reached 10+ points | Reached 50+ points | Result |
+|---|---|---|---|
+| "Open source" in the title does better | 12.3% vs 8.0% | 4.7% vs 2.8% | Held up |
+| A number in the title does better | 10.9% vs 7.7% | 4.1% vs 2.7% | Held up |
+| Mentioning AI in the title does worse | 6.6% vs 8.9% | 1.9% vs 3.3% | Held up |
+| Titles under 60 characters do better | 8.7% vs 7.7% | 3.3% vs 2.6% | Held up |
+| A GitHub link does better than a website link | 8.9% vs 7.9% | 3.3% vs 2.8% | Held up at 10+ only, barely |
+| Posting 12:00 to 16:59 UTC does better | 8.8% vs 7.9% | 3.4% vs 2.7% | Held up at 50+ only, barely |
+| "I built" or "I made" in the title does better | 10.6% vs 8.2% | 3.9% vs 2.9% | Didn't hold up |
+| Posting on a weekend does better | 9.1% vs 8.0% | 3.4% vs 2.8% | Didn't hold up |
+| Text posts with no link do worse | 8.3% vs 8.2% | 2.0% vs 3.0% | Didn't hold up |
+| Posting Monday 00:00 to 00:59 UTC does better | 6.3% vs 8.3% | 3.1% vs 2.9% | Didn't hold up, based on only 96 posts |
 
-- **Monday 00:00 UTC** had only 96 test posts. An effect of several points either way is still possible, but
-  the 7-point advantage seen before did not reappear.
-- **Borderline:** GitHub at 10+ (p = 0.047) and US morning at 50+ (p = 0.044) only just pass, and each fails at
-  the other threshold. In an exploratory split, the GitHub advantage was mostly gone after mid-August.
-- Putting all ten claims and calendar month in one regression changed little (`adjusted` in
-  [the results](results/test_results.json)).
+These are patterns across many posts, not advice about one. Changing a title may do nothing. "Didn't hold up"
+means the claim missed the bar set in advance, not that there is no effect.
 
-## Model against the base rate
+## How much it helps to know all of it
 
-| | 10+ points | 50+ points |
-|---|---|---|
-| Squared error removed vs baseline (primary), % | 1.4 (1.1 to 1.7) | 0.9 (0.6 to 1.2) |
-| Log loss removed vs baseline, % | 2.3 (1.8 to 2.8) | 3.1 (2.3 to 3.9) |
-| Plain accuracy, model / baseline | 91.7% / 91.7% | 97.1% / 97.1% |
-| AUC (0.5 is chance) | 0.62 (0.61 to 0.63) | 0.65 (0.63 to 0.67) |
-| Success rate in the model's top 10%, vs all | 14.6% vs 8.3% | 6.3% vs 2.9% |
+Not much. A model using title, time and link type removed 1.4% of the squared error of always guessing the
+average rate for 10+ points, and 0.9% for 50+. There is a weak signal: the 10% of posts it rated highest reached
+10+ points 14.6% of the time, against 8.3% overall. Most of those posts still stayed under 10.
 
-The preregistered rule was "barely helps" below 2% skill. That line was a judgement call made after seeing
-0.3% and 0.5% in validation. The gain is small but real: the intervals exclude zero, and the model's top 10% of
-posts succeeded about twice as often as average. Even there, about 85 in 100 stayed under 10 points.
+## How it was tested
+
+The claims, analysis code and success rules were committed and tagged in [PREREG.md](PREREG.md) (`prereg-v1`)
+before any post after 23 April 2026 was fetched. The test ran once. Posts under 14 days old were left out.
 
 ## Limits
 
@@ -99,6 +79,59 @@ python -m showhn.confirm          # refuses to run if results/ already holds a r
 python -m showhn.build_page       # writes site/index.html, which opens directly in a browser
 ```
 
-Data comes from the free [HN Algolia API](https://hn.algolia.com/api). Queries are split until each returns under 900
-rows, and API totals are never trusted. The cache holds titles and links and stays out of git. Usernames and post
-text are never requested, and the page contains counts only.
+## Full results
+
+Differences are in percentage points with 95% intervals, clustered by day. "Before" is the same difference in the
+12 months to 23 April 2026. Verdicts use Holm-corrected p-values across all 20 tests, so an interval can exclude
+zero and the claim still be "not supported".
+
+| Claim | Points | Posts in group | Success rate, group vs rest | Difference | Ratio | Before | Holm p | Verdict |
+|---|---|---|---|---|---|---|---|---|
+| Posting in the Monday 00:00 UTC hour does better | 10+ | 96 | 6.3% vs 8.3% | −2.0 (−7.4 to +4.7) | 0.76 | +7.9 | 1.000 | not supported |
+| Posting in the Monday 00:00 UTC hour does better | 50+ | 96 | 3.1% vs 2.9% | +0.2 (−4.5 to +5.8) | 1.06 | +7.3 | 1.000 | not supported |
+| Titles under 60 characters do better than longer ones | 10+ | 14,945 | 8.7% vs 7.7% | +1.0 (+0.3 to +1.6) | 1.12 | +1.2 | 0.030 | supported |
+| Titles under 60 characters do better than longer ones | 50+ | 14,945 | 3.3% vs 2.6% | +0.7 (+0.3 to +1.0) | 1.26 | +0.9 | 0.008 | supported |
+| A GitHub link does better than a website link | 10+ | 9,881 | 8.9% vs 7.9% | +1.1 (+0.3 to +1.8) | 1.14 | +2.5 | 0.047 | supported |
+| A GitHub link does better than a website link | 50+ | 9,881 | 3.3% vs 2.8% | +0.6 (+0.1 to +1.0) | 1.20 | +1.7 | 0.150 | not supported |
+| Saying "open source" in the title does better | 10+ | 1,495 | 12.3% vs 8.0% | +4.3 (+2.6 to +5.9) | 1.53 | +2.8 | <0.001 | supported |
+| Saying "open source" in the title does better | 50+ | 1,495 | 4.7% vs 2.8% | +1.8 (+0.8 to +2.9) | 1.64 | +0.9 | 0.009 | supported |
+| Mentioning AI in the title does worse | 10+ | 7,463 | 6.6% vs 8.9% | −2.3 (−3.0 to −1.6) | 0.74 | −3.0 | <0.001 | supported |
+| Mentioning AI in the title does worse | 50+ | 7,463 | 1.9% vs 3.3% | −1.5 (−1.9 to −1.0) | 0.56 | −1.9 | <0.001 | supported |
+| Posting 12:00 to 16:59 UTC (US morning) does better | 10+ | 11,046 | 8.8% vs 7.9% | +0.8 (+0.0 to +1.7) | 1.11 | +0.9 | 0.391 | not supported |
+| Posting 12:00 to 16:59 UTC (US morning) does better | 50+ | 11,046 | 3.4% vs 2.7% | +0.7 (+0.2 to +1.2) | 1.26 | +0.5 | 0.044 | supported |
+| Posting on a weekend (UTC) does better | 10+ | 5,682 | 9.1% vs 8.0% | +1.0 (−0.1 to +2.1) | 1.13 | −0.0 | 0.446 | not supported |
+| Posting on a weekend (UTC) does better | 50+ | 5,682 | 3.4% vs 2.8% | +0.5 (−0.0 to +1.1) | 1.19 | +0.2 | 0.446 | not supported |
+| A number in the title does better | 10+ | 4,788 | 10.9% vs 7.7% | +3.2 (+2.2 to +4.2) | 1.42 | +1.5 | <0.001 | supported |
+| A number in the title does better | 50+ | 4,788 | 4.1% vs 2.7% | +1.4 (+0.9 to +2.0) | 1.53 | +1.0 | <0.001 | supported |
+| "I built" or "I made" in the title does better | 10+ | 1,081 | 10.6% vs 8.2% | +2.5 (+0.7 to +4.3) | 1.30 | +0.3 | 0.071 | not supported |
+| "I built" or "I made" in the title does better | 50+ | 1,081 | 3.9% vs 2.9% | +1.0 (−0.2 to +2.1) | 1.34 | +0.4 | 0.446 | not supported |
+| Text posts with no link do worse | 10+ | 782 | 8.3% vs 8.2% | +0.1 (−2.0 to +2.1) | 1.01 | −2.3 | 1.000 | not supported |
+| Text posts with no link do worse | 50+ | 782 | 2.0% vs 3.0% | −0.9 (−1.9 to +0.1) | 0.69 | −2.0 | 0.446 | not supported |
+
+- **Borderline:** GitHub at 10+ (p = 0.047) and US morning at 50+ (p = 0.044) only just pass, and each fails at
+  the other threshold. In an exploratory split, the GitHub advantage was mostly gone after mid-August.
+- Putting all ten claims and calendar month in one regression changed little (`adjusted` in
+  [the results](results/test_results.json)).
+
+### Model against the base rate
+
+| | 10+ points | 50+ points |
+|---|---|---|
+| Squared error removed vs baseline (primary), % | 1.4 (1.1 to 1.7) | 0.9 (0.6 to 1.2) |
+| Log loss removed vs baseline, % | 2.3 (1.8 to 2.8) | 3.1 (2.3 to 3.9) |
+| Plain accuracy, model / baseline | 91.7% / 91.7% | 97.1% / 97.1% |
+| AUC (0.5 is chance) | 0.62 (0.61 to 0.63) | 0.65 (0.63 to 0.67) |
+| Success rate in the model's top 10%, vs all | 14.6% vs 8.3% | 6.3% vs 2.9% |
+
+Accuracy is the same because success is rare: the model never rated a post above 50%, so it always guessed "no" too.
+The preregistered rule was "barely helps" below 2% of squared error removed. That line was a judgement call made
+after seeing 0.3% and 0.5% in validation. The gain is small but real, since the intervals exclude zero.
+
+## Licence and data
+
+The code is under the [MIT licence](LICENSE). The licence covers the code only.
+
+Post data comes from the [HN Algolia API](https://hn.algolia.com/api). Queries are split until each returns under
+900 rows, and API totals are never trusted. Titles and links are cached locally and stay out of git. Usernames and
+post text are never requested, and the page and results hold counts and rates only. Not affiliated with Hacker News,
+Y Combinator or Algolia.
