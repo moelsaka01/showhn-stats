@@ -1,0 +1,19 @@
+{
+  "validation_from": "2025-10-23 09:00:00",
+  "y10": {
+    "months": 60,
+    "words": true,
+    "C": 0.1,
+    "baseline_months": 6,
+    "validation_skill": 0.0032,
+    "validation_auc": 0.6285
+  },
+  "y50": {
+    "months": 60,
+    "words": true,
+    "C": 0.1,
+    "baseline_months": 6,
+    "validation_skill": 0.00461,
+    "validation_auc": 0.6735
+  }
+}

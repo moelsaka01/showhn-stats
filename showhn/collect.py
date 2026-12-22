@@ -81,7 +81,7 @@ def require_prereg():
     """The lock: PREREG.md must be committed under the tag and unchanged since."""
     ok = subprocess.run(["git", "diff", "--quiet", PREREG_TAG, "--", "PREREG.md"], cwd=ROOT,
                         capture_output=True).returncode == 0
-    has = subprocess.run(["git", "cat-file", "-e", f"{PREREG_TAG}:PREREG.md"], cwd=ROOT,
+    has = subprocess.run(["git", "cat-file", "-e", PREREG_TAG + ":PREREG.md"], cwd=ROOT,
                          capture_output=True).returncode == 0
     if not (ok and has):
         sys.exit(f"Refusing: PREREG.md must be committed, tagged {PREREG_TAG} and unmodified first.")
